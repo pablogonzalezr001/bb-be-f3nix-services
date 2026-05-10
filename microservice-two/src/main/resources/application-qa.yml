@@ -1,0 +1,11 @@
+server:
+  port: 8082
+
+microservice-three:
+  url: http://microservice-three:8083
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus

@@ -1,0 +1,38 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: microservice-two
+  labels:
+    app: microservice-two
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: microservice-two
+  template:
+    metadata:
+      labels:
+        app: microservice-two
+    spec:
+      containers:
+        - name: microservice-two
+          image: f3nix/microservice-two:latest
+          ports:
+            - containerPort: 8082
+          env:
+            - name: SPRING_PROFILES_ACTIVE
+              value: prod
+            - name: MICROSERVICE_THREE_URL
+              value: http://microservice-three:8083
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: microservice-two
+spec:
+  selector:
+    app: microservice-two
+  ports:
+    - protocol: TCP
+      port: 8082
+      targetPort: 8082

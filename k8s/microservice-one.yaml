@@ -1,0 +1,38 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: microservice-one
+  labels:
+    app: microservice-one
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: microservice-one
+  template:
+    metadata:
+      labels:
+        app: microservice-one
+    spec:
+      containers:
+        - name: microservice-one
+          image: f3nix/microservice-one:latest
+          ports:
+            - containerPort: 8081
+          env:
+            - name: SPRING_PROFILES_ACTIVE
+              value: prod
+            - name: MICROSERVICE_THREE_URL
+              value: http://microservice-three:8083
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: microservice-one
+spec:
+  selector:
+    app: microservice-one
+  ports:
+    - protocol: TCP
+      port: 8081
+      targetPort: 8081

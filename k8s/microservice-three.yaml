@@ -1,0 +1,50 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: microservice-three
+  labels:
+    app: microservice-three
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: microservice-three
+  template:
+    metadata:
+      labels:
+        app: microservice-three
+    spec:
+      containers:
+        - name: microservice-three
+          image: f3nix/microservice-three:latest
+          ports:
+            - containerPort: 8083
+          env:
+            - name: SPRING_PROFILES_ACTIVE
+              value: prod
+            - name: DB_HOST
+              value: mysql-service
+            - name: DB_PORT
+              value: "3306"
+            - name: DB_USER
+              valueFrom:
+                secretKeyRef:
+                  name: db-credentials
+                  key: username
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: db-credentials
+                  key: password
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: microservice-three
+spec:
+  selector:
+    app: microservice-three
+  ports:
+    - protocol: TCP
+      port: 8083
+      targetPort: 8083
